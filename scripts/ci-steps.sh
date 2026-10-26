@@ -8,6 +8,12 @@
 # by a Chrome run, needing a global @lhci/cli and LHCI_GITHUB_APP_TOKEN, not a deterministic pass/fail on the
 # code. It stays in deploy.yml only; ci_summary says so on every status.
 CI_NODE=20
+# The runner finds Node 20 only via Homebrew's node@20 or a matching node already on PATH. On the PC (Linux,
+# no brew node@20) the default is fnm's 22, so put fnm's newest installed 20.x first on PATH when there is one.
+for _n in "${FNM_DIR:-$HOME/.local/share/fnm}"/node-versions/v20.*/installation/bin; do
+  [ -x "$_n/node" ] && PATH="$_n:$PATH"
+done
+unset _n
 ci_steps() {
   run npm-ci . npm ci --no-audit --no-fund
   run lint . npm run lint
