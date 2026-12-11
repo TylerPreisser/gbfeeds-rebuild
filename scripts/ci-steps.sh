@@ -14,6 +14,16 @@ for _n in "${FNM_DIR:-$HOME/.local/share/fnm}"/node-versions/v20.*/installation/
   [ -x "$_n/node" ] && PATH="$_n:$PATH"
 done
 unset _n
+# 2026-12-11: @playwright/test 1.51.1 predates Ubuntu 26.04 ("Playwright does not support chromium on
+# ubuntu26.04-x64"), so on Linux newer than 24.04 resolve browsers as 24.04. Applies to the install and e2e
+# steps. Remove this when @playwright/test is bumped.
+if [ "$(uname -s)" = Linux ] && [ -r /etc/os-release ]; then
+  _v="$(. /etc/os-release && printf '%s' "${VERSION_ID:-}")"
+  if [ -n "$_v" ] && [ "$(printf '%s\n24.04\n' "$_v" | sort -V | tail -1)" != 24.04 ]; then
+    export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64
+  fi
+  unset _v
+fi
 ci_steps() {
   run npm-ci . npm ci --no-audit --no-fund
   run lint . npm run lint
