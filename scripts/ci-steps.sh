@@ -24,11 +24,12 @@ if [ "$(uname -s)" = Linux ] && [ -r /etc/os-release ]; then
   fi
   unset _v
 fi
+declare -f ci_vitest > /dev/null 2>&1 || ci_vitest() { [ "$1" = --no-bed ] && shift; npm run "$@"; }
 ci_steps() {
   run npm-ci . npm ci --no-audit --no-fund
   run lint . npm run lint
   run type-check . npm run type-check
-  run test-unit . npm run test:unit
+  run test-unit . ci_vitest --no-bed test:unit
   # deploy.yml's build job feeds NEXT_PUBLIC_* from repo secrets (public build-time values, not readable from
   # here). With none set, scripts/verify-env.ts -- the first thing `npm run build` runs -- is in DEV mode and
   # only warns, and every reader of NEXT_PUBLIC_SITE_URL falls back to https://gbfeeds.com, so this is the
