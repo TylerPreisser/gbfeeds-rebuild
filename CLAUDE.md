@@ -13,8 +13,8 @@ file only advises).
 - Trunk / default branch: `<name>` — feature branches off it, PRs back into it, never commit to it directly.
 
 ## Workflow
-- Red test first: write the failing test, watch it fail, fix, watch it pass. A test that passes
-  on its first run proves nothing.
+- Reproduce a bug before fixing it: replay the real input and watch it fail. Scratch tests are deleted before
+  landing; which tests may stay is the global CLAUDE.md, "Tests".
 - Verify in the layer the code runs in, then prove it live before saying "done" — a merge or a
   green CI is not evidence that anything is running.
 - Before opening a PR run `/adversary-review` (fresh-context reviewer; verdicts AGREE /
